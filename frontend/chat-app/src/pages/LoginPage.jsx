@@ -42,7 +42,7 @@ function LoginPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="input"
-                        placeholder="aswathydas612@gmail.com"
+                        placeholder="prasathchandru5@gmail.com"
                       />
                     </div>
                   </div>
