@@ -42,7 +42,7 @@ function SignUpPage() {
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                         className="input"
-                        placeholder="Aswathy Das"
+                        placeholder="Chandru Prasath"
                       />
                     </div>
                   </div>
@@ -57,7 +57,7 @@ function SignUpPage() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="input"
-                        placeholder="Enter your email"
+                        placeholder="prasathchandru5@gmail.com"
                       />
                     </div>
                   </div>

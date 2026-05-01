@@ -1,7 +1,14 @@
 import express from 'express';
-import {ENV} from './lib/env.js';
+import { ENV } from './lib/env.js';
+import cors from 'cors';
+import authRoutes from './routes/auth.route.js';
+import messageRoutes from './routes/message.route.js';
+import cookieParser from 'cookie-parser';
+import path from 'path';
+import { connectDB } from './lib/db.js';
+import { app, server } from "./lib/socket.js";
 
-// Allow self-signed / intercepted certs in development (e.g. corporate proxy, antivirus SSL inspection)
+// Allow self-signed / intercepted certs in development
 if (ENV.NODE_ENV !== 'production') {
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 }
@@ -12,33 +19,38 @@ process.on('uncaughtException', (err) => {
     console.error('Uncaught Exception:', err);
     process.exit(1);
 });
-import authRoutes from './routes/auth.route.js';
-import messageRoutes from './routes/message.route.js';  
-import cookieParser from 'cookie-parser';  
-import { protectRoute } from './middleware/auth.middleware.js';
-import {app, server} from "./lib/socket.js"
-import cors from  'cors';
-import path from 'path';
-import { connectDB } from './lib/db.js'
-app.use(cors({origin: ENV.CLIENT_URL, credentials: true}));
+
+// Middleware
+app.use(
+    cors({
+        origin: ENV.CLIENT_URL,
+        credentials: true,
+    })
+);
+
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
-const PORT = ENV.PORT || 3000;
-const __dirname =  path.resolve();
 
+const PORT = ENV.PORT || 3000;
+const __dirname = path.resolve();
+
+// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/messages', messageRoutes);
 
-if(ENV.NODE_ENV==="production")
-{
-    app.use(express.static(path.join(__dirname,"../frontend/chat-app/dist")));
-    app.get("*",(req,res)=>{
-        res.sendFile(path.join(__dirname,"../frontend/chat-app/dist/index.html"))
-    })
+// Production frontend build
+if (ENV.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname, "../frontend/chat-app/dist")));
+
+    app.get("*", (req, res) => {
+        res.sendFile(
+            path.join(__dirname, "../frontend/chat-app/dist/index.html")
+        );
+    });
 }
 
-
+// Start server
 server.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
     connectDB();
