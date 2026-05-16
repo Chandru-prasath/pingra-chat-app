@@ -8,11 +8,6 @@ import path from 'path';
 import { connectDB } from './lib/db.js';
 import { app, server } from "./lib/socket.js";
 
-// Allow self-signed / intercepted certs in development
-if (ENV.NODE_ENV !== 'production') {
-    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
-
 // Prevent arcjet HTTP2 connection errors from crashing the server
 process.on('uncaughtException', (err) => {
     if (err.code === 'ERR_HTTP2_ERROR') return;
@@ -23,7 +18,7 @@ process.on('uncaughtException', (err) => {
 // Middleware
 app.use(
     cors({
-        origin: ENV.CLIENT_URL,
+        origin: "http://localhost:5173",
         credentials: true,
     })
 );
